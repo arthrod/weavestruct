@@ -67,22 +67,9 @@ with open('conf/gli_config.yml', 'r') as file:
     config = yaml.safe_load(file)
 
 # Embeddings & LLM
-ollama_emb = OllamaEmbeddings(model="llama3.2")
+ollama_emb = OllamaEmbeddings(model="nomic-embed-text")
 llm = ChatOllama(model="llama3.2")
 
-# GLiNER extractor & transformer
-gliner_extractor = GLiNERLinkExtractor(
-    labels=config["labels"],
-    model="urchade/gliner_multi_pii-v1"
-)
-graph_transformer = GlinerGraphTransformer(
-    allowed_nodes=config["allowed_nodes"],
-    allowed_relationships=config["allowed_relationships"],
-    gliner_model="knowledgator/gliner-multitask-large-v0.5",
-    glirel_model="jackboyla/glirel-large-v0",
-    entity_confidence_threshold=0.1,
-    relationship_confidence_threshold=0.1,
-)
 
 # Global vector store variables
 VECTOR_STORE = None
