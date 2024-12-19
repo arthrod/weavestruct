@@ -20,6 +20,7 @@ from src.utils.metrics import MetricsManager
 from src.dependencies import get_neo4j_service, get_s3_service, get_metrics_manager
 from src.models.entity import Entity
 from src.models.relationship import Relationship
+
 from src.config import settings
 
 router = APIRouter()
@@ -260,6 +261,34 @@ def get_full_graph():
             edges.append(rel_data)
 
     return {"nodes": nodes, "edges": edges}
+
+@router.get("/graph_data/")
+async def get_graph_data():
+    logger.info("Fetching graph data from Neo4j.")
+    driver = neo4j_service.driver
+    try:
+        with driver.session() as session:
+            result = session.run(
+                """
+                MATCH (e1:Entity)-[r:RELATED_TO]->(e2:Entity)
+                RETURN e1.name AS source, e1.type AS source_type, e2.name AS target, e2.type AS target_type, r.type AS relationship
+                """
+            )
+            graph_data = [
+                {
+                    "source": record["source"],
+                    "source_type": record["source_type"],
+                    "target": record["target"],
+                    "target_type": record["target_type"],
+                    "relationship": record["relationship"]
+                }
+                for record in result
+            ]
+        logger.info(f"Graph data retrieved: {graph_data}")
+        return {"graph_data": graph_data}
+    except Exception as e:
+        logger.error(f"Error while fetching graph data from Neo4j: {str(e)}")
+        return {"error": "An error occurred while fetching graph data."}
 
 
 @router.get("/relationships", response_model=List[Dict[str, Any]])

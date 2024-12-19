@@ -23,11 +23,83 @@ NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
 
 driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
 
+
 def run_cypher_query(query: str, params: dict = None):
     """Exécute une requête Cypher et retourne la liste des records."""
     with driver.session(database=NEO4J_DATABASE) as session:
         result = session.run(query, parameters=params)
         return [r.data() for r in result]
+
+def extract_node_properties(node):
+    """
+    Extrait les propriétés d'un nœud Neo4j de manière sûre.
+    
+    Args:
+        node (neo4j.graph.Node): Le nœud Neo4j à extraire.
+    
+    Returns:
+        dict: Un dictionnaire des propriétés du nœud.
+    """
+    if not node:
+        return {}
+    
+    # Convertir les labels en liste
+    labels = list(node.labels)
+    
+    # Récupérer les propriétés
+    properties = dict(node)
+    
+    # Ajouter les labels comme une propriété spéciale
+    properties['__labels__'] = list(labels)
+    
+    return properties
+
+def extract_relationship_properties(relationship):
+    """
+    Extrait les propriétés d'une relation Neo4j de manière sûre.
+    
+    Args:
+        relationship (neo4j.graph.Relationship): La relation Neo4j à extraire.
+    
+    Returns:
+        dict: Un dictionnaire des propriétés de la relation.
+    """
+    if not relationship:
+        return {}
+    
+    properties = dict(relationship)
+    properties['__type__'] = relationship.type
+    
+    return properties
+
+def process_query_results(results):
+    """
+    Traite les résultats de la requête pour une conversion DataFrame sûre.
+    
+    Args:
+        results (list): Liste des résultats de requête.
+    
+    Returns:
+        list: Liste des résultats traités.
+    """
+    from neo4j.graph import Node as Neo4jNode, Relationship as Neo4jRel
+    
+    processed_results = []
+    for record in results:
+        processed_record = {}
+        for key, value in record.items():
+            if isinstance(value, Neo4jNode):
+                # Extraction des propriétés du nœud
+                processed_record[key] = extract_node_properties(value)
+            elif isinstance(value, Neo4jRel):
+                # Extraction des propriétés de la relation
+                processed_record[key] = extract_relationship_properties(value)
+            else:
+                # Valeurs primitives conservées telles quelles
+                processed_record[key] = value
+        processed_results.append(processed_record)
+    
+    return processed_results
 
 # -------------------------------------------------------------------------
 # Sidebar - Paramètres d'affichage et exemples de requêtes

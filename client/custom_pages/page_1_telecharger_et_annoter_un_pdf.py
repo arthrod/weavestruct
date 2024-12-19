@@ -2,9 +2,8 @@
 import streamlit as st
 import requests
 import os
-from PyPDF2 import PdfReader
-
-# Load API URL
+import pdfplumber
+from PyPDF2 import PdfFileReader, PdfReader
 API_URL = os.getenv("API_URL")
 
 # Helper function to upload a PDF to the API
@@ -74,12 +73,18 @@ def main():
                     st.subheader("Annotations et Résultats")
                     st.json(data)
                     st.subheader("Contenu Original du PDF")
-                    pdf_reader = PdfReader(uploaded_pdf)
-                    for i, page in enumerate(pdf_reader.pages):
-                        st.markdown(f"### Page {i+1}")
-                        st.text(page.extract_text())
-                else:
-                    st.error(f"Erreur lors du traitement : {response.status_code} - {response.text}")
+                pdf_reader = PdfReader(uploaded_pdf)
+                for i, page in enumerate(pdf_reader.pages):
+                    st.markdown(f"### Page {i+1}")
+                    try:
+                        page_text = page.extract_text()
+                        if page_text:
+                            st.text(page_text)
+                        else:
+                            st.warning("Aucun texte extrait pour cette page.")
+                    except Exception as e:
+                        st.error(f"Erreur lors de l'extraction du texte de la page {i+1} : {e}")
+
 
     # Mode: Process a folder
     elif mode == "Indexer un dossier":
