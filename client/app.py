@@ -8,6 +8,7 @@ import plotly.express as px
 from streamlit_agraph import agraph, Node, Edge, Config
 from minio import Minio
 from dotenv import load_dotenv
+from security import safe_requests
 
 load_dotenv()
 
@@ -162,11 +163,11 @@ def fetch_neo4j_data(query):
     return graph.run(query).data()
 
 def fetch_metrics():
-    response = requests.get(PROMETHEUS_URL)
+    response = safe_requests.get(PROMETHEUS_URL)
     return response.text if response.status_code == 200 else None
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = safe_requests.get(f"{API_URL}/logs")
     return response.json() if response.status_code == 200 else []
 
 def list_buckets():

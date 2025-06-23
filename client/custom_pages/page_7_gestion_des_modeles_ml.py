@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
 import os
+from security import safe_requests
 
 API_URL = os.getenv("API_URL")
 
@@ -46,7 +47,7 @@ def main():
             st.header("Modèles Disponibles")
             if st.button("Charger la liste des modèles", key="load_models"):
                 try:
-                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                    response = safe_requests.get(f"{API_URL}/loopml/available_models", headers=headers)
                     if response.status_code == 200:
                         models = response.json()
                         st.write(models)
@@ -65,7 +66,7 @@ def main():
                     params = {"artifact_name": artifact_name}
                     if version:
                         params["version"] = version
-                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                    response = safe_requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
                     if response.status_code == 200:
                         data = response.json()
                         download_path = data.get("download_path")

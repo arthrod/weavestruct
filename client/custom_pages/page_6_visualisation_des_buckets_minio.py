@@ -1,9 +1,9 @@
 import streamlit as st
-import requests
 from minio import Minio
 from dotenv import load_dotenv
 import pandas as pd
 import os
+from security import safe_requests
 
 load_dotenv()
 
@@ -32,7 +32,7 @@ def main():
     selected_bucket = st.selectbox("Choisissez un bucket", BUCKETS)
     if st.button("Lister les fichiers"):
         try:
-            response = requests.get(f"{API_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+            response = safe_requests.get(f"{API_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
             if response.status_code == 200:
                 files = response.json().get("objects", [])
                 if files:
@@ -51,7 +51,7 @@ def main():
                     # Télécharger un fichier
                     selected_file = st.selectbox("Choisissez un fichier à télécharger", [f["Nom du fichier"] for f in file_data])
                     if st.button("Télécharger"):
-                        url_response = requests.get(
+                        url_response = safe_requests.get(
                             f"{API_URL}/minio/download-url/",
                             params={"bucket_name": selected_bucket, "object_key": selected_file}
                         )

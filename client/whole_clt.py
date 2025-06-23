@@ -8,6 +8,7 @@ import plotly.express as px
 from streamlit_agraph import agraph, Node, Edge, Config
 from minio import Minio
 from dotenv import load_dotenv
+from security import safe_requests
 
 load_dotenv()
 
@@ -62,7 +63,7 @@ def fetch_metrics():
     return response.text if response.status_code == 200 else None
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = safe_requests.get(f"{API_URL}/logs")
     return response.json() if response.status_code == 200 else []
 
 def list_buckets():
@@ -168,7 +169,7 @@ elif page == "Visualisation des Buckets MinIO":
     if st.button("Lister les fichiers"):
         try:
             # Récupérer les fichiers du bucket sélectionné
-            response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+            response = safe_requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
             if response.status_code == 200:
                 files = response.json().get("objects", [])
                 if files:
@@ -187,7 +188,7 @@ elif page == "Visualisation des Buckets MinIO":
                     # Télécharger un fichier
                     selected_file = st.selectbox("Choisissez un fichier à télécharger", [f["Nom du fichier"] for f in file_data])
                     if st.button("Télécharger"):
-                        url_response = requests.get(
+                        url_response = safe_requests.get(
                             f"{FASTAPI_URL}/minio/download-url/",
                             params={"bucket_name": selected_bucket, "object_key": selected_file}
                         )
@@ -218,7 +219,7 @@ elif page == "Gestion des Modèles ML":
         st.header("Modèles Disponibles")
         if st.button("Charger la liste des modèles"):
             try:
-                response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                response = safe_requests.get(f"{API_URL}/loopml/available_models", headers=headers)
                 if response.status_code == 200:
                     models = response.json()
                     st.write(models)
@@ -237,7 +238,7 @@ elif page == "Gestion des Modèles ML":
                 params = {"artifact_name": artifact_name}
                 if version:
                     params["version"] = version
-                response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                response = safe_requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
                 if response.status_code == 200:
                     data = response.json()
                     download_path = data.get("download_path")

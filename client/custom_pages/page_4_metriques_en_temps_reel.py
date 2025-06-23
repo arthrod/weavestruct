@@ -1,13 +1,13 @@
 import streamlit as st
-import requests
 import pandas as pd
 import plotly.express as px
 import os
+from security import safe_requests
 
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL")
 
 def fetch_metrics():
-    response = requests.get(PROMETHEUS_URL)
+    response = safe_requests.get(PROMETHEUS_URL)
     return response.text if response.status_code == 200 else None
 
 def main():

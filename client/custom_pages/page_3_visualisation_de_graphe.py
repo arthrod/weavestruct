@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from streamlit_agraph import agraph, Node, Edge, Config
 import plotly.graph_objects as go
+from security import safe_requests
 
 # Charger l'URL de l'API depuis une variable d'environnement
 API_URL = os.getenv("API_URL")
@@ -173,7 +174,7 @@ def post_upload_graph_visualization(token):
     headers = {"Authorization": f"Bearer {token}"}
     
     try:
-        nodes_response = requests.get(f"{API_URL}/graph", headers=headers)
+        nodes_response = safe_requests.get(f"{API_URL}/graph", headers=headers)
         
         if nodes_response.status_code == 200:
             graph_data = nodes_response.json()
@@ -263,8 +264,8 @@ def main():
         if st.button("Afficher le graphe"):
             try:
                 # Récupération des nœuds et relations
-                nodes_response = requests.get(f"{API_URL}/graph/nodes", headers=headers)
-                relationships_response = requests.get(f"{API_URL}/graph/relationships", headers=headers)
+                nodes_response = safe_requests.get(f"{API_URL}/graph/nodes", headers=headers)
+                relationships_response = safe_requests.get(f"{API_URL}/graph/relationships", headers=headers)
 
                 if nodes_response.status_code == 200 and relationships_response.status_code == 200:
                     nodes = nodes_response.json()

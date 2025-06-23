@@ -10,6 +10,7 @@ from minio import Minio
 from dotenv import load_dotenv
 from typing import List
 from pathlib import Path
+from security import safe_requests
 
 # Charger les variables d'environnement
 load_dotenv()
@@ -199,7 +200,7 @@ class IntegratedApp:
         if st.button("Lister les fichiers", key="list_files_minio"):
             try:
                 # Récupérer les fichiers du bucket sélectionné
-                response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+                response = safe_requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
                 if response.status_code == 200:
                     files = response.json().get("objects", [])
                     if files:
@@ -218,7 +219,7 @@ class IntegratedApp:
                         # Télécharger un fichier
                         selected_file = st.selectbox("Choisissez un fichier à télécharger", [f["Nom du fichier"] for f in file_data], key="selected_file_minio")
                         if st.button("Télécharger", key="download_file_minio"):
-                            url_response = requests.get(
+                            url_response = safe_requests.get(
                                 f"{FASTAPI_URL}/minio/download-url/",
                                 params={"bucket_name": selected_bucket, "object_key": selected_file}
                             )
@@ -258,7 +259,7 @@ class IntegratedApp:
             st.subheader("Modèles Disponibles")
             if st.button("Charger la liste des modèles", key="load_models"):
                 try:
-                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                    response = safe_requests.get(f"{API_URL}/loopml/available_models", headers=headers)
                     if response.status_code == 200:
                         models = response.json()
                         st.write(models)
@@ -277,7 +278,7 @@ class IntegratedApp:
                     params = {"artifact_name": artifact_name}
                     if version:
                         params["version"] = version
-                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                    response = safe_requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
                     if response.status_code == 200:
                         data = response.json()
                         download_path = data.get("download_path")
@@ -394,7 +395,7 @@ class IntegratedApp:
 
     def fetch_metrics(self):
         """Récupère les métriques depuis Prometheus"""
-        response = requests.get(PROMETHEUS_URL)
+        response = safe_requests.get(PROMETHEUS_URL)
         return response.text if response.status_code == 200 else None
 
     def database_logs(self):
@@ -412,7 +413,7 @@ class IntegratedApp:
 
     def fetch_logs(self):
         """Récupère les logs depuis l'API"""
-        response = requests.get(f"{API_URL}/logs")
+        response = safe_requests.get(f"{API_URL}/logs")
         return response.json() if response.status_code == 200 else []
 
     def run(self):

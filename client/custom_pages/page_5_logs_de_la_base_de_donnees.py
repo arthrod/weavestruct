@@ -1,11 +1,12 @@
 import streamlit as st
-import requests
 import pandas as pd
 import os
+from security import safe_requests
+
 API_URL = os.getenv("API_URL")
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = safe_requests.get(f"{API_URL}/logs")
     return response.json() if response.status_code == 200 else []
 
 def main():
