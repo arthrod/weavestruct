@@ -173,7 +173,7 @@ def post_upload_graph_visualization(token):
     headers = {"Authorization": f"Bearer {token}"}
     
     try:
-        nodes_response = requests.get(f"{API_URL}/graph", headers=headers)
+        nodes_response = requests.get(f"{API_URL}/graph", headers=headers, timeout=60)
         
         if nodes_response.status_code == 200:
             graph_data = nodes_response.json()
@@ -233,7 +233,7 @@ def main():
                     data["prefix"] = prefix
 
                 try:
-                    response = requests.post(f"{API_URL}/graph/index_nerrel/", headers=headers, data=data)
+                    response = requests.post(f"{API_URL}/graph/index_nerrel/", headers=headers, data=data, timeout=60)
                     if response.status_code == 200:
                         st.success("Documents indexés avec succès.")
                     else:
@@ -247,7 +247,7 @@ def main():
                 if st.button("Analyser le PDF et construire le graphe"):
                     try:
                         files = {"file": (uploaded_file.name, uploaded_file, "application/pdf")}
-                        response = requests.post(f"{API_URL}/graph/upload_pdf", headers=headers, files=files)
+                        response = requests.post(f"{API_URL}/graph/upload_pdf", headers=headers, files=files, timeout=60)
                         if response.status_code == 200:
                             st.success("PDF analysé et graphe généré avec succès.")
                         else:
@@ -263,8 +263,8 @@ def main():
         if st.button("Afficher le graphe"):
             try:
                 # Récupération des nœuds et relations
-                nodes_response = requests.get(f"{API_URL}/graph/nodes", headers=headers)
-                relationships_response = requests.get(f"{API_URL}/graph/relationships", headers=headers)
+                nodes_response = requests.get(f"{API_URL}/graph/nodes", headers=headers, timeout=60)
+                relationships_response = requests.get(f"{API_URL}/graph/relationships", headers=headers, timeout=60)
 
                 if nodes_response.status_code == 200 and relationships_response.status_code == 200:
                     nodes = nodes_response.json()

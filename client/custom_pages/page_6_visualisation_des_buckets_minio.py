@@ -32,7 +32,7 @@ def main():
     selected_bucket = st.selectbox("Choisissez un bucket", BUCKETS)
     if st.button("Lister les fichiers"):
         try:
-            response = requests.get(f"{API_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+            response = requests.get(f"{API_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket}, timeout=60)
             if response.status_code == 200:
                 files = response.json().get("objects", [])
                 if files:
@@ -53,8 +53,8 @@ def main():
                     if st.button("Télécharger"):
                         url_response = requests.get(
                             f"{API_URL}/minio/download-url/",
-                            params={"bucket_name": selected_bucket, "object_key": selected_file}
-                        )
+                            params={"bucket_name": selected_bucket, "object_key": selected_file}, 
+                        timeout=60)
                         if url_response.status_code == 200:
                             download_url = url_response.json().get("url")
                             st.markdown(f"[Cliquez ici pour télécharger le fichier]({download_url})", unsafe_allow_html=True)

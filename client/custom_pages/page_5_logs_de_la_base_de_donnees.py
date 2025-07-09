@@ -5,7 +5,7 @@ import os
 API_URL = os.getenv("API_URL")
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = requests.get(f"{API_URL}/logs", timeout=60)
     return response.json() if response.status_code == 200 else []
 
 def main():

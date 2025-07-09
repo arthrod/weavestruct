@@ -7,7 +7,7 @@ import os
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL")
 
 def fetch_metrics():
-    response = requests.get(PROMETHEUS_URL)
+    response = requests.get(PROMETHEUS_URL, timeout=60)
     return response.text if response.status_code == 200 else None
 
 def main():

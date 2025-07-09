@@ -114,7 +114,7 @@ class IntegratedApp:
                     }
                     
                     try:
-                        response = requests.post(f"{API_URL}/documents/upload/", files=files, data=params)
+                        response = requests.post(f"{API_URL}/documents/upload/", files=files, data=params, timeout=60)
                         response.raise_for_status()
                         result = response.json()
                         st.success(f"✅ Document traité : {result}")
@@ -199,7 +199,7 @@ class IntegratedApp:
         if st.button("Lister les fichiers", key="list_files_minio"):
             try:
                 # Récupérer les fichiers du bucket sélectionné
-                response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+                response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket}, timeout=60)
                 if response.status_code == 200:
                     files = response.json().get("objects", [])
                     if files:
@@ -220,8 +220,8 @@ class IntegratedApp:
                         if st.button("Télécharger", key="download_file_minio"):
                             url_response = requests.get(
                                 f"{FASTAPI_URL}/minio/download-url/",
-                                params={"bucket_name": selected_bucket, "object_key": selected_file}
-                            )
+                                params={"bucket_name": selected_bucket, "object_key": selected_file}, 
+                            timeout=60)
                             if url_response.status_code == 200:
                                 download_url = url_response.json().get("url")
                                 st.markdown(f"[Cliquez ici pour télécharger le fichier]({download_url})", unsafe_allow_html=True)
@@ -258,7 +258,7 @@ class IntegratedApp:
             st.subheader("Modèles Disponibles")
             if st.button("Charger la liste des modèles", key="load_models"):
                 try:
-                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers, timeout=60)
                     if response.status_code == 200:
                         models = response.json()
                         st.write(models)
@@ -277,7 +277,7 @@ class IntegratedApp:
                     params = {"artifact_name": artifact_name}
                     if version:
                         params["version"] = version
-                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params, timeout=60)
                     if response.status_code == 200:
                         data = response.json()
                         download_path = data.get("download_path")
@@ -295,7 +295,7 @@ class IntegratedApp:
             if st.button("Supprimer le modèle", key="delete_model_button"):
                 try:
                     data = {"artifact_name": artifact_name, "version": version} if version else {"artifact_name": artifact_name}
-                    response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data)
+                    response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data, timeout=60)
                     if response.status_code == 200:
                         st.success(f"Modèle supprimé avec succès : {artifact_name}")
                     else:
@@ -394,7 +394,7 @@ class IntegratedApp:
 
     def fetch_metrics(self):
         """Récupère les métriques depuis Prometheus"""
-        response = requests.get(PROMETHEUS_URL)
+        response = requests.get(PROMETHEUS_URL, timeout=60)
         return response.text if response.status_code == 200 else None
 
     def database_logs(self):
@@ -412,7 +412,7 @@ class IntegratedApp:
 
     def fetch_logs(self):
         """Récupère les logs depuis l'API"""
-        response = requests.get(f"{API_URL}/logs")
+        response = requests.get(f"{API_URL}/logs", timeout=60)
         return response.json() if response.status_code == 200 else []
 
     def run(self):

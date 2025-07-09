@@ -204,7 +204,7 @@ class DocumentVisualizationApp:
                     }
                     
                     try:
-                        response = requests.post(f"{API_URL}/documents/upload/", files=files, data=params)
+                        response = requests.post(f"{API_URL}/documents/upload/", files=files, data=params, timeout=60)
                         response.raise_for_status()
                         result = response.json()
                         st.success(f"✅ Document traité : {result}")

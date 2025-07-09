@@ -50,7 +50,7 @@ page = st.sidebar.radio(
 # Helper Functions
 def upload_pdf(file):
     files = {"files": (file.name, file.getvalue())}
-    response = requests.post(f"{API_URL}/documents/upload/", files=files)
+    response = requests.post(f"{API_URL}/documents/upload/", files=files, timeout=60)
     return response
 
 def fetch_neo4j_data(query):
@@ -58,11 +58,11 @@ def fetch_neo4j_data(query):
     return graph.run(query).data()
 
 def fetch_metrics():
-    response = requests.get(PROMETHEUS_URL)
+    response = requests.get(PROMETHEUS_URL, timeout=60)
     return response.text if response.status_code == 200 else None
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = requests.get(f"{API_URL}/logs", timeout=60)
     return response.json() if response.status_code == 200 else []
 
 def list_buckets():
@@ -104,8 +104,8 @@ elif page == "Extraction d'Entités & Relations":
     if st.button("Extraire"):
         with st.spinner("Extraction en cours..."):
             response = requests.post(
-                f"{API_URL}/extract-entities-relationships", json={"text": input_text}
-            )
+                f"{API_URL}/extract-entities-relationships", json={"text": input_text}, 
+            timeout=60)
             if response.status_code == 200:
                 data = response.json()
                 st.subheader("Entités")
@@ -168,7 +168,7 @@ elif page == "Visualisation des Buckets MinIO":
     if st.button("Lister les fichiers"):
         try:
             # Récupérer les fichiers du bucket sélectionné
-            response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket})
+            response = requests.get(f"{FASTAPI_URL}/minio/list-bucket/", params={"bucket_name": selected_bucket}, timeout=60)
             if response.status_code == 200:
                 files = response.json().get("objects", [])
                 if files:
@@ -189,8 +189,8 @@ elif page == "Visualisation des Buckets MinIO":
                     if st.button("Télécharger"):
                         url_response = requests.get(
                             f"{FASTAPI_URL}/minio/download-url/",
-                            params={"bucket_name": selected_bucket, "object_key": selected_file}
-                        )
+                            params={"bucket_name": selected_bucket, "object_key": selected_file}, 
+                        timeout=60)
                         if url_response.status_code == 200:
                             download_url = url_response.json().get("url")
                             st.markdown(f"[Cliquez ici pour télécharger le fichier]({download_url})", unsafe_allow_html=True)
@@ -218,7 +218,7 @@ elif page == "Gestion des Modèles ML":
         st.header("Modèles Disponibles")
         if st.button("Charger la liste des modèles"):
             try:
-                response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                response = requests.get(f"{API_URL}/loopml/available_models", headers=headers, timeout=60)
                 if response.status_code == 200:
                     models = response.json()
                     st.write(models)
@@ -237,7 +237,7 @@ elif page == "Gestion des Modèles ML":
                 params = {"artifact_name": artifact_name}
                 if version:
                     params["version"] = version
-                response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params, timeout=60)
                 if response.status_code == 200:
                     data = response.json()
                     download_path = data.get("download_path")
@@ -255,7 +255,7 @@ elif page == "Gestion des Modèles ML":
         if st.button("Supprimer le modèle"):
             try:
                 data = {"artifact_name": artifact_name, "version": version} if version else {"artifact_name": artifact_name}
-                response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data)
+                response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data, timeout=60)
                 if response.status_code == 200:
                     st.success(f"Modèle supprimé avec succès : {artifact_name}")
                 else:

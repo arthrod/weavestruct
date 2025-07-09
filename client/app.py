@@ -61,8 +61,8 @@ def authenticate_user(username, password):
         response = requests.post(
             f"{API_URL}/auth/token",
             data={"username": username, "password": password},
-            headers={"Content-Type": "application/x-www-form-urlencoded"}
-        )
+            headers={"Content-Type": "application/x-www-form-urlencoded"}, 
+        timeout=60)
         if response.status_code == 200:
             return response.json().get("access_token")
         else:
@@ -76,8 +76,8 @@ def reset_password(username, new_password):
         response = requests.post(
             f"{API_URL}/auth/reset-password",
             json={"username": username, "new_password": new_password},
-            headers={"Content-Type": "application/json"}
-        )
+            headers={"Content-Type": "application/json"}, 
+        timeout=60)
         if response.status_code == 200:
             st.success("Mot de passe réinitialisé avec succès.")
         else:
@@ -154,7 +154,7 @@ else:
 # Helper Functions
 def upload_pdf(file):
     files = {"files": (file.name, file.getvalue())}
-    response = requests.post(f"{API_URL}/documents/upload/", files=files)
+    response = requests.post(f"{API_URL}/documents/upload/", files=files, timeout=60)
     return response
 
 def fetch_neo4j_data(query):
@@ -162,11 +162,11 @@ def fetch_neo4j_data(query):
     return graph.run(query).data()
 
 def fetch_metrics():
-    response = requests.get(PROMETHEUS_URL)
+    response = requests.get(PROMETHEUS_URL, timeout=60)
     return response.text if response.status_code == 200 else None
 
 def fetch_logs():
-    response = requests.get(f"{API_URL}/logs")
+    response = requests.get(f"{API_URL}/logs", timeout=60)
     return response.json() if response.status_code == 200 else []
 
 def list_buckets():

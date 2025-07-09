@@ -17,8 +17,8 @@ def main():
                 response = requests.post(
                     f"{API_URL}/auth/token",
                     data={"username": username, "password": password},
-                    headers={"Content-Type": "application/x-www-form-urlencoded"}
-                )
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}, 
+                timeout=60)
                 if response.status_code == 200:
                     token_data = response.json()
                     token = token_data.get("access_token")
@@ -46,7 +46,7 @@ def main():
             st.header("Modèles Disponibles")
             if st.button("Charger la liste des modèles", key="load_models"):
                 try:
-                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers)
+                    response = requests.get(f"{API_URL}/loopml/available_models", headers=headers, timeout=60)
                     if response.status_code == 200:
                         models = response.json()
                         st.write(models)
@@ -65,7 +65,7 @@ def main():
                     params = {"artifact_name": artifact_name}
                     if version:
                         params["version"] = version
-                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params)
+                    response = requests.get(f"{API_URL}/loopml/download_model_artifact", headers=headers, params=params, timeout=60)
                     if response.status_code == 200:
                         data = response.json()
                         download_path = data.get("download_path")
@@ -83,7 +83,7 @@ def main():
             if st.button("Supprimer le modèle", key="delete_model"):
                 try:
                     data = {"artifact_name": artifact_name, "version": version} if version else {"artifact_name": artifact_name}
-                    response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data)
+                    response = requests.delete(f"{API_URL}/loopml/delete_model", headers=headers, json=data, timeout=60)
                     if response.status_code == 200:
                         st.success(f"Modèle supprimé avec succès : {artifact_name}")
                     else:

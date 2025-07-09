@@ -12,8 +12,8 @@ def upload_pdf(file, params):
     response = requests.post(
         f"{API_URL}/documents/upload/",
         files=files,
-        params=params
-    )
+        params=params, 
+    timeout=60)
     return response
 
 # Helper function to process a folder
@@ -21,8 +21,8 @@ def upload_folder(directory_path, params):
     response = requests.post(
         f"{API_URL}/documents/upload_path/",
         data={"directory_path": directory_path},
-        params=params
-    )
+        params=params, 
+    timeout=60)
     return response
 
 # Helper function to process indexing
@@ -31,8 +31,8 @@ def index_document(file, params):
     response = requests.post(
         f"{API_URL}/documents/index_document/",
         files=files,
-        params=params
-    )
+        params=params, 
+    timeout=60)
     return response
 
 # Main function

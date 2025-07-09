@@ -10,8 +10,8 @@ def main():
     if st.button("Extraire"):
         with st.spinner("Extraction en cours..."):
             response = requests.post(
-                f"{API_URL}/extract-entities-relationships", json={"text": input_text}
-            )
+                f"{API_URL}/extract-entities-relationships", json={"text": input_text}, 
+            timeout=60)
             if response.status_code == 200:
                 data = response.json()
                 st.subheader("Entités")
