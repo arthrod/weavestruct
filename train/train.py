@@ -1,6 +1,5 @@
 import os
 import argparse
-import random
 import json
 from fastapi import FastAPI
 from transformers import AutoTokenizer
@@ -11,6 +10,7 @@ from gliner.training import Trainer, TrainingArguments
 from gliner.data_processing.collator import DataCollatorWithPadding, DataCollator
 from gliner.utils import load_config_as_namespace
 from gliner.data_processing import WordsSplitter, GLiNERDataset
+import secrets
 
 # Set environment variables
 os.environ["TOKENIZERS_PARALLELISM"] = "true"
@@ -30,7 +30,7 @@ def train_gliner(config_path: str, log_dir: str = 'models/', compile_model: bool
         data = json.load(f)
 
     print('Dataset size:', len(data))
-    random.shuffle(data)
+    secrets.SystemRandom().shuffle(data)
     print('Dataset is shuffled...')
 
     train_data = data[:int(len(data)*0.9)]

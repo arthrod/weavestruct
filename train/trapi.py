@@ -29,6 +29,7 @@ from sqlalchemy.orm import sessionmaker
 from contextlib import contextmanager
 import logging
 from mlflow.pyfunc import load_model
+import secrets
 
 
 # ===========================================================================
@@ -337,9 +338,8 @@ class TrainService:
         """
         Splits data into training and evaluation sets.
         """
-        from random import shuffle
 
-        shuffle(data)
+        secrets.SystemRandom().shuffle(data)
         split_idx = int(len(data) * split_ratio)
         return data[:split_idx], data[split_idx:]
 

@@ -1,10 +1,10 @@
 import os
-import random
 import shutil
 import yaml
 import json
 from pathlib import Path
 from typing import Dict, Any, Optional
+import secrets
 
 class Helpers:
     
@@ -39,7 +39,7 @@ class Helpers:
     # Generate a random string
     def generate_random_string(length: int = 8) -> str:
         characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-        return ''.join(random.choices(characters, k=length))
+        return ''.join(secrets.SystemRandom().choices(characters, k=length))
 
     # Get an environment variable with a default value
     def get_env_variable(key: str, default: Optional[str] = None) -> str:

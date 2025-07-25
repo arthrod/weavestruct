@@ -14,6 +14,7 @@ from src.services.s3_service import S3Service
 from src.services.mlflow_service import MLFlowService
 from src.services.model_manager import ModelManager
 from src.config import settings
+import secrets
 
 
 class TrainService:
@@ -36,9 +37,8 @@ class TrainService:
         """
         Splits data into training and evaluation sets.
         """
-        from random import shuffle
 
-        shuffle(data)
+        secrets.SystemRandom().shuffle(data)
         split_idx = int(len(data) * split_ratio)
         return data[:split_idx], data[split_idx:]
 
