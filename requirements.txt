@@ -224,7 +224,7 @@ PyJWT==2.10.1
 pymdown-extensions==10.12
 pynvml==11.5.3
 pyparsing==3.2.0
-pypdf==5.1.0
+pypdf==6.10.0
 pypdfium2==4.30.0
 pyproj==3.6.1
 pyshp==2.3.1
