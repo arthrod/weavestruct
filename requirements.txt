@@ -189,7 +189,7 @@ parso==0.8.3
 pathspec==0.12.1
 pexpect==4.8.0
 pgvector==0.2.5
-pillow==10.4.0
+pillow==12.2.0
 platformdirs==4.0.0
 pprintpp==0.4.0
 pptree==3.1
