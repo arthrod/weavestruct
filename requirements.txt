@@ -121,7 +121,7 @@ langchain-postgres==0.0.12
 langchain-text-splitters==0.3.0
 langcodes==3.4.1
 langdetect==1.0.9
-langsmith==0.1.137
+langsmith==0.7.31
 language_data==1.2.0
 lazy_loader==0.4
 lightning==2.3.3
