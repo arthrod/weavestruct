@@ -118,7 +118,7 @@ langchain-experimental==0.3.2
 langchain-huggingface==0.1.0
 langchain-ollama==0.2.0
 langchain-postgres==0.0.12
-langchain-text-splitters==0.3.0
+langchain-text-splitters==1.1.2
 langcodes==3.4.1
 langdetect==1.0.9
 langsmith==0.1.137
