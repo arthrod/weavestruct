@@ -221,7 +221,7 @@ pydantic[email]
 pydantic-ai
 Pygments==2.18.0
 PyJWT==2.10.1
-pymdown-extensions==10.12
+pymdown-extensions==10.21.3
 pynvml==11.5.3
 pyparsing==3.2.0
 pypdf==5.1.0
