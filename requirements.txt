@@ -51,7 +51,7 @@ dill==0.3.7
 docker==7.1.0
 docker-pycreds==0.4.0
 docling==2.4.0
-docling-core==2.3.1
+docling-core==2.74.1
 docling-ibm-models==2.0.8
 docling-parse==2.0.3
 docopt==0.6.2
