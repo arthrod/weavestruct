@@ -208,7 +208,7 @@ ptyprocess==0.7.0
 pure-eval==0.2.2
 py-cpuinfo==9.0.0
 py2neo==2021.2.4
-pyarrow==16.1.0
+pyarrow==23.0.1
 pyarrow-hotfix==0.6
 pyasn1==0.6.1
 pyasn1_modules==0.4.1
