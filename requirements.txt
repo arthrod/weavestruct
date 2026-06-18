@@ -37,7 +37,7 @@ comm==0.2.0
 confection==0.1.5
 conllu==4.5.3
 contourpy==1.2.0
-cryptography==44.0.0
+cryptography==48.0.1
 cycler==0.12.1
 cymem==2.0.10
 databricks-sdk==0.39.0
